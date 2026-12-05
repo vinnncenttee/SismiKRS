@@ -97,20 +97,23 @@ public class SistemKrsWeb {
         return "ERROR: Fungsi hapus mata kuliah belum diisi.";
     }
 
-    // =====================================================================
+// =====================================================================
     // [ZONA 4 - VINCENT]: HTTP SERVER, ROUTING & API HANDLERS
     // =====================================================================
     public static void main(String[] args) throws IOException {
         inisialisasiKatalog();
 
         HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
-        // CONTOH: Routing halaman utama '/' sudah didaftarkan, lanjutkan routing /api/...
         server.createContext("/", new StaticHtmlHandler());
-        // TODO (Vincent): Daftarkan context untuk "/api/data", "/api/profil", "/api/tambah", dan "/api/hapus"
+        server.createContext("/api/data", new DataHandler());
+        server.createContext("/api/profil", new ProfilHandler());
+        server.createContext("/api/tambah", new TambahMKHandler());
+        server.createContext("/api/hapus", new HapusMKHandler());
 
         server.setExecutor(null);
         server.start();
         System.out.println("=== SERVER SISTEM KRS BERJALAN DI http://localhost:8080 ===");
+        System.out.println("Tekan Ctrl + C untuk menghentikan server.");
     }
 
     static class StaticHtmlHandler implements HttpHandler {
@@ -128,39 +131,126 @@ public class SistemKrsWeb {
     static class DataHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            // CONTOH: Kerangka dasar JSON sudah disiapkan, lengkapi array katalog dan krs
-            String json = "{\"nama\":\"" + mhsAktif.nama + "\",\"maksSKS\":" + mhsAktif.maksSKS + ",\"katalog\":[],\"krs\":[]}";
-            // TODO (Vincent): Gunakan StringBuilder & loop for untuk mengisi array JSON "katalog" dan "krs"
-            kirimRespon(exchange, json, "application/json");
+            StringBuilder json = new StringBuilder();
+            json.append("{")
+                .append("\"nama\":\"").append(escapeJson(mhsAktif.nama)).append("\",")
+                .append("\"nim\":\"").append(escapeJson(mhsAktif.nim)).append("\",")
+                .append("\"ipLalu\":").append(mhsAktif.ipLalu).append(",")
+                .append("\"maksSKS\":").append(mhsAktif.maksSKS).append(",")
+                .append("\"totalSKS\":").append(hitungTotalSKS(mhsAktif)).append(",")
+                .append("\"katalog\":[");
+
+            boolean firstKatalog = true;
+            for (int i = 0; i < katalogMK.length; i++) {
+                MataKuliah mk = katalogMK[i];
+                if (mk != null) {
+                    if (!firstKatalog) json.append(",");
+                    json.append(String.format(
+                        "{\"kode\":\"%s\",\"nama\":\"%s\",\"sks\":%d,\"hari\":\"%s\",\"jam\":\"%02d:00 - %02d:00\"}",
+                        escapeJson(mk.kode), escapeJson(mk.nama), mk.sks, mk.hari, mk.jamMulai, mk.jamSelesai
+                    ));
+                    firstKatalog = false;
+                }
+            }
+
+            json.append("],\"krs\":[");
+            boolean firstKrs = true;
+            for (int i = 0; i < mhsAktif.jumlahDiambil; i++) {
+                MataKuliah mk = mhsAktif.daftarKRS[i];
+                if (mk != null) {
+                    if (!firstKrs) json.append(",");
+                    json.append(String.format(
+                        "{\"kode\":\"%s\",\"nama\":\"%s\",\"sks\":%d,\"hari\":\"%s\",\"jam\":\"%02d:00 - %02d:00\"}",
+                        escapeJson(mk.kode), escapeJson(mk.nama), mk.sks, mk.hari, mk.jamMulai, mk.jamSelesai
+                    ));
+                    firstKrs = false;
+                }
+            }
+            json.append("]}");
+
+            kirimRespon(exchange, json.toString(), "application/json");
         }
     }
 
     static class ProfilHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            // CONTOH: Cara mengambil parameter 'nama' dari URL
             String query = exchange.getRequestURI().getQuery();
             String nama = ambilParam(query, "nama");
-            // TODO (Vincent): Ambil parameter "nim" dan "ip", validasi rentang IP (0-4), simpan ke mhsAktif, lalu panggil hitungMaksSKS(ip)
-            kirimRespon(exchange, "SUKSES: Profil " + nama + " diterima.", "text/plain");
+            String nim = ambilParam(query, "nim");
+            String ipStr = ambilParam(query, "ip");
+
+            try {
+                double ip = Double.parseDouble(ipStr);
+                if (ip < 0.0 || ip > 4.0) {
+                    kirimRespon(exchange, "ERROR: Nilai IP harus berada di antara 0.00 hingga 4.00!", "text/plain");
+                    return;
+                }
+                mhsAktif.nama = nama.isEmpty() ? "Mahasiswa" : nama;
+                mhsAktif.nim = nim.isEmpty() ? "-" : nim;
+                mhsAktif.ipLalu = ip;
+                mhsAktif.maksSKS = hitungMaksSKS(ip);
+                kirimRespon(exchange, "SUKSES: Profil disimpan. Kuota maksimal Anda adalah " + mhsAktif.maksSKS + " SKS.", "text/plain");
+            } catch (NumberFormatException e) {
+                kirimRespon(exchange, "ERROR: Format nilai IP tidak valid!", "text/plain");
+            }
         }
     }
 
     static class TambahMKHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            // TODO (Vincent): Ambil parameter "kode", cari objeknya di katalogMK, lalu panggil prosesTambahMK(mhsAktif, ditemukan)
-            kirimRespon(exchange, "ERROR: Handler tambah MK belum diisi.", "text/plain");
+            String kode = ambilParam(exchange.getRequestURI().getQuery(), "kode");
+            MataKuliah ditemukan = null;
+
+            for (int i = 0; i < katalogMK.length; i++) {
+                if (katalogMK[i] != null && katalogMK[i].kode.equals(kode)) {
+                    ditemukan = katalogMK[i];
+                    break;
+                }
+            }
+
+            String pesan = (ditemukan != null)
+                ? prosesTambahMK(mhsAktif, ditemukan)
+                : "ERROR: Kode mata kuliah tidak ditemukan di katalog.";
+            kirimRespon(exchange, pesan, "text/plain");
         }
     }
 
     static class HapusMKHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
-            // TODO (Vincent): Ambil parameter "kode", lalu panggil prosesHapusMK(mhsAktif, kode)
-            kirimRespon(exchange, "ERROR: Handler hapus MK belum diisi.", "text/plain");
+            String kode = ambilParam(exchange.getRequestURI().getQuery(), "kode");
+            String pesan = prosesHapusMK(mhsAktif, kode);
+            kirimRespon(exchange, pesan, "text/plain");
         }
     }
+
+    static void kirimRespon(HttpExchange exchange, String teks, String contentType) throws IOException {
+        byte[] bytes = teks.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", contentType + "; charset=UTF-8");
+        exchange.sendResponseHeaders(200, bytes.length);
+        OutputStream os = exchange.getResponseBody();
+        os.write(bytes);
+        os.close();
+    }
+
+    static String ambilParam(String query, String key) {
+        if (query == null) return "";
+        for (String param : query.split("&")) {
+            String[] pair = param.split("=");
+            if (pair.length == 2 && pair[0].equals(key)) {
+                return URLDecoder.decode(pair[1], StandardCharsets.UTF_8);
+            }
+        }
+        return "";
+    }
+
+    static String escapeJson(String teks) {
+        if (teks == null) return "";
+        return teks.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+}
 
     static void kirimRespon(HttpExchange exchange, String teks, String contentType) throws IOException {
         byte[] bytes = teks.getBytes(StandardCharsets.UTF_8);
