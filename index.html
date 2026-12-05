@@ -1,1 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SismiKRS - Simulasi KRS & Deteksi Bentrok Jadwal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 22px 28px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(30, 58, 138, 0.2);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+        header p {
+            margin: 6px 0 0;
+            font-size: 14px;
+            color: #dbeafe;
+        }
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            margin-top: 0;
+            font-size: 18px;
+            color: #1e3a8a;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 1fr auto;
+            gap: 14px;
+            align-items: end;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-add {
+            background-color: #10b981;
+            color: white;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        .btn-add:hover {
+            background-color: #059669;
+        }
+        .btn-del {
+            background-color: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        .btn-del:hover {
+            background-color: #dc2626;
+        }
+        .alert {
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            display: none;
+        }
+        .alert-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border-left: 5px solid #ef4444;
+        }
+        .alert-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border-left: 5px solid #10b981;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .summary-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+        }
+        tr:hover {
+            background-color: #f8fafc;
+        }
+        .badge {
+            display: inline-block;
+            background-color: #dbeafe;
+            color: #1e40af;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 11px;
+            margin-bottom: 2px;
+        }
+        .empty-row {
+            text-align: center;
+            color: #94a3b8;
+            padding: 24px 0;
+            font-style: italic;
+        }
+        @media (max-width: 850px) {
+            .grid-2, .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>SismiKRS — Sistem Simulasi & Perencanaan KRS + Deteksi Bentrok Jadwal</h1>
+        <p>Proyek Akhir UAS Dasar Pemrograman Komputer + Lab | Java HttpServer + Web Interface</p>
+    </header>
 
+    <!-- Kotak Notifikasi Error / Sukses -->
+    <div id="notifikasi" class="alert"></div>
+
+    <!-- Bagian 1: Form Input Profil Mahasiswa -->
+    <div class="card">
+        <h2>1. Data Profil & Indeks Prestasi Semester (IPS)</h2>
+        <div class="form-grid">
+            <div>
+                <label for="inputNama">Nama Lengkap Mahasiswa</label>
+                <input type="text" id="inputNama" placeholder="Contoh: I Made Wiguna">
+            </div>
+            <div>
+                <label for="inputNim">NIM</label>
+                <input type="text" id="inputNim" placeholder="Contoh: 2605541001">
+            </div>
+            <div>
+                <label for="inputIp">IPS Lalu (0.00 - 4.00)</label>
+                <input type="number" id="inputIp" step="0.01" min="0" max="4" placeholder="Contoh: 3.45">
+            </div>
+            <button class="btn-primary" onclick="simpanProfil()">Simpan & Hitung Kuota</button>
+        </div>
+    </div>
+
+    <!-- Bagian 2 & 3: Katalog Mata Kuliah & Daftar KRS Terpilih -->
+    <div class="grid-2">
+        <div class="card">
+            <h2>2. Katalog Mata Kuliah Tersedia</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Mata Kuliah</th>
+                        <th>SKS</th>
+                        <th>Jadwal</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelKatalog">
+                    <tr><td colspan="5" class="empty-row">Memuat katalog dari server Java...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>3. Kartu Rencana Studi (KRS) Diambil</h2>
+            <div class="summary-bar">
+                <span>Mahasiswa: <span id="lblNama">Belum Diisi (-)</span></span>
+                <span>Total SKS: <span id="lblTotalSks">0</span> / <span id="lblMaksSks">0</span> SKS</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Mata Kuliah</th>
+                        <th>SKS</th>
+                        <th>Jadwal</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelKrs">
+                    <tr><td colspan="5" class="empty-row">Belum ada mata kuliah yang diambil.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Menampilkan notifikasi hijau (sukses) atau merah (error/bentrok)
+    function tampilkanPesan(teks) {
+        const box = document.getElementById('notifikasi');
+        box.style.display = 'block';
+        box.textContent = teks;
+
+        if (teks.startsWith('ERROR') || teks.startsWith('BENTROK')) {
+            box.className = 'alert alert-error';
+        } else {
+            box.className = 'alert alert-success';
+        }
+    }
+
+    // Mengambil data JSON terbaru dari endpoint /api/data di Java
+    async function muatData() {
+        try {
+            const res = await fetch('/api/data');
+            const data = await res.json();
+
+            document.getElementById('lblNama').textContent = `${data.nama || 'Belum Diisi'} (${data.nim || '-'})`;
+            document.getElementById('lblTotalSks').textContent = data.totalSKS ?? 0;
+            document.getElementById('lblMaksSks').textContent = data.maksSKS ?? 0;
+
+            // Render Tabel Katalog
+            const tbodyKatalog = document.getElementById('tabelKatalog');
+            tbodyKatalog.innerHTML = '';
+            if (!data.katalog || data.katalog.length === 0) {
+                tbodyKatalog.innerHTML = '<tr><td colspan="5" class="empty-row">Katalog mata kuliah masih kosong.</td></tr>';
+            } else {
+                data.katalog.forEach(mk => {
+                    tbodyKatalog.innerHTML += `
+                        <tr>
+                            <td><strong>${mk.kode}</strong></td>
+                            <td>${mk.nama}</td>
+                            <td>${mk.sks}</td>
+                            <td><span class="badge">${mk.hari}</span><br><small>${mk.jam}</small></td>
+                            <td><button class="btn-add" onclick="tambahMK('${mk.kode}')">+ Ambil</button></td>
+                        </tr>`;
+                });
+            }
+
+            // Render Tabel KRS Diambil
+            const tbodyKrs = document.getElementById('tabelKrs');
+            tbodyKrs.innerHTML = '';
+            if (!data.krs || data.krs.length === 0) {
+                tbodyKrs.innerHTML = '<tr><td colspan="5" class="empty-row">Belum ada mata kuliah yang diambil.</td></tr>';
+            } else {
+                data.krs.forEach(mk => {
+                    tbodyKrs.innerHTML += `
+                        <tr>
+                            <td><strong>${mk.kode}</strong></td>
+                            <td>${mk.nama}</td>
+                            <td>${mk.sks}</td>
+                            <td><span class="badge">${mk.hari}</span><br><small>${mk.jam}</small></td>
+                            <td><button class="btn-del" onclick="hapusMK('${mk.kode}')">Hapus</button></td>
+                        </tr>`;
+                });
+            }
+        } catch (err) {
+            tampilkanPesan
