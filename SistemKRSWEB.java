@@ -252,23 +252,4 @@ public class SistemKrsWeb {
     }
 }
 
-    static void kirimRespon(HttpExchange exchange, String teks, String contentType) throws IOException {
-        byte[] bytes = teks.getBytes(StandardCharsets.UTF_8);
-        exchange.getResponseHeaders().set("Content-Type", contentType + "; charset=UTF-8");
-        exchange.sendResponseHeaders(200, bytes.length);
-        OutputStream os = exchange.getResponseBody();
-        os.write(bytes);
-        os.close();
-    }
-
-    static String ambilParam(String query, String key) {
-        if (query == null) return "";
-        for (String param : query.split("&")) {
-            String[] pair = param.split("=");
-            if (pair.length == 2 && pair[0].equals(key)) {
-                return URLDecoder.decode(pair[1], StandardCharsets.UTF_8);
-            }
-        }
-        return "";
-    }
-}
+ 
