@@ -1,1 +1,184 @@
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net.httpserver.HttpServer;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+
+// =========================================================================
+// [HAWA]: TIPE DATA UNIK (ENUM & CLASS) & KOMENTAR DOKUMENTASI
+// =========================================================================
+enum HariKuliah {
+    SENIN
+    // TODO (Hawa): Tambahkan SELASA, RABU, KAMIS, JUMAT dipisahkan koma
+}
+
+class MataKuliah {
+    String kode;
+    String nama;
+    int sks;
+    HariKuliah hari;
+    int jamMulai;
+    int jamSelesai;
+
+    public MataKuliah(String kode, String nama, int sks, HariKuliah hari, int jamMulai, int jamSelesai) {
+        // CONTOH: Atribut 'kode' sudah diisi, lanjutkan untuk atribut sisanya
+        this.kode = kode;
+        // TODO (Hawa): Lengkapi this.nama, this.sks, this.hari, this.jamMulai, this.jamSelesai
+    }
+}
+
+class Mahasiswa {
+    String nama = "Belum Diisi";
+    String nim = "-";
+    double ipLalu = 0.0;
+    int maksSKS = 0;
+    MataKuliah[] daftarKRS = new MataKuliah[12];
+    int jumlahDiambil = 0;
+}
+
+public class SistemKrsWeb {
+    static MataKuliah[] katalogMK = new MataKuliah[10];
+    static Mahasiswa mhsAktif = new Mahasiswa();
+
+    // =====================================================================
+    // [ WIGUNA]: PENGISIAN DATA ARRAY KATALOG & LOG TERMINAL
+    // =====================================================================
+    static void inisialisasiKatalog() {
+        // CONTOH: Indeks ke-0 sudah diisi, silakan lanjutkan indeks [1] sampai [9]
+        katalogMK[0] = new MataKuliah("EE101", "Dasar Pemrograman Komputer", 3, HariKuliah.SENIN, 8, 11);
+        
+        // TODO (Wiguna): Isi katalogMK[1] sampai katalogMK[9] mengikuti contoh di atas
+        // Tips: Buat 1-2 mata kuliah yang jamnya bertabrakan (misal SENIN jam 10-13) untuk bahan uji deteksi bentrok!
+
+        System.out.println("[LOG] Data katalog mata kuliah berhasil dimuat.");
+    }
+
+    // =====================================================================
+    // [ BONI]: LOGIKA VALIDASI KUOTA SKS & DETEKSI BENTROK JADWAL
+    // =====================================================================
+    static int hitungMaksSKS(double ip) {
+        // CONTOH: Kondisi IP >= 3.00 sudah dibuatkan, lanjutkan untuk rentang IP di bawahnya
+        if (ip >= 3.00) {
+            return 24;
+        }
+        // TODO (Boni): Tambahkan else if (ip >= 2.50) -> 21, else if (ip >= 2.00) -> 18, dan else -> 15
+        return 15;
+    }
+
+    static int hitungTotalSKS(Mahasiswa mhs) {
+        int total = 0;
+        // TODO (Boni): Gunakan perulangan for (int i = 0; i < mhs.jumlahDiambil; i++) untuk menjumlahkan mhs.daftarKRS[i].sks ke variabel total
+        return total;
+    }
+
+    static String prosesTambahMK(Mahasiswa mhs, MataKuliah mkBaru) {
+        // CONTOH: Pengecekan apakah profil sudah diisi
+        if (mhs.maksSKS == 0) {
+            return "ERROR: Silakan simpan profil dan IPS terlebih dahulu!";
+        }
+
+        // TODO (Boni): 
+        // 1. Cek duplikat mata kuliah (bandingkan mhs.daftarKRS[i].kode.equals(mkBaru.kode))
+        // 2. Cek batas SKS (jika hitungTotalSKS(mhs) + mkBaru.sks > mhs.maksSKS)
+        // 3. Cek bentrok jadwal (jika mkLama.hari == mkBaru.hari && mkBaru.jamMulai < mkLama.jamSelesai && mkLama.jamMulai < mkBaru.jamSelesai)
+        // 4. Simpan mkBaru ke mhs.daftarKRS[mhs.jumlahDiambil] dan tambah mhs.jumlahDiambil++
+
+        return "SUKSES: Contoh respon berhasil ditambahkan.";
+    }
+
+    static String prosesHapusMK(Mahasiswa mhs, String kodeMK) {
+        // TODO (Boni): Cari index kodeMK di mhs.daftarKRS, geser elemen array ke kiri, dan kurangi mhs.jumlahDiambil--
+        return "ERROR: Fungsi hapus mata kuliah belum diisi.";
+    }
+
+    // =====================================================================
+    // [ZONA 4 - VINCENT]: HTTP SERVER, ROUTING & API HANDLERS
+    // =====================================================================
+    public static void main(String[] args) throws IOException {
+        inisialisasiKatalog();
+
+        HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
+        // CONTOH: Routing halaman utama '/' sudah didaftarkan, lanjutkan routing /api/...
+        server.createContext("/", new StaticHtmlHandler());
+        // TODO (Vincent): Daftarkan context untuk "/api/data", "/api/profil", "/api/tambah", dan "/api/hapus"
+
+        server.setExecutor(null);
+        server.start();
+        System.out.println("=== SERVER SISTEM KRS BERJALAN DI http://localhost:8080 ===");
+    }
+
+    static class StaticHtmlHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            byte[] response = Files.readAllBytes(Paths.get("index.html"));
+            exchange.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
+            exchange.sendResponseHeaders(200, response.length);
+            OutputStream os = exchange.getResponseBody();
+            os.write(response);
+            os.close();
+        }
+    }
+
+    static class DataHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            // CONTOH: Kerangka dasar JSON sudah disiapkan, lengkapi array katalog dan krs
+            String json = "{\"nama\":\"" + mhsAktif.nama + "\",\"maksSKS\":" + mhsAktif.maksSKS + ",\"katalog\":[],\"krs\":[]}";
+            // TODO (Vincent): Gunakan StringBuilder & loop for untuk mengisi array JSON "katalog" dan "krs"
+            kirimRespon(exchange, json, "application/json");
+        }
+    }
+
+    static class ProfilHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            // CONTOH: Cara mengambil parameter 'nama' dari URL
+            String query = exchange.getRequestURI().getQuery();
+            String nama = ambilParam(query, "nama");
+            // TODO (Vincent): Ambil parameter "nim" dan "ip", validasi rentang IP (0-4), simpan ke mhsAktif, lalu panggil hitungMaksSKS(ip)
+            kirimRespon(exchange, "SUKSES: Profil " + nama + " diterima.", "text/plain");
+        }
+    }
+
+    static class TambahMKHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            // TODO (Vincent): Ambil parameter "kode", cari objeknya di katalogMK, lalu panggil prosesTambahMK(mhsAktif, ditemukan)
+            kirimRespon(exchange, "ERROR: Handler tambah MK belum diisi.", "text/plain");
+        }
+    }
+
+    static class HapusMKHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            // TODO (Vincent): Ambil parameter "kode", lalu panggil prosesHapusMK(mhsAktif, kode)
+            kirimRespon(exchange, "ERROR: Handler hapus MK belum diisi.", "text/plain");
+        }
+    }
+
+    static void kirimRespon(HttpExchange exchange, String teks, String contentType) throws IOException {
+        byte[] bytes = teks.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", contentType + "; charset=UTF-8");
+        exchange.sendResponseHeaders(200, bytes.length);
+        OutputStream os = exchange.getResponseBody();
+        os.write(bytes);
+        os.close();
+    }
+
+    static String ambilParam(String query, String key) {
+        if (query == null) return "";
+        for (String param : query.split("&")) {
+            String[] pair = param.split("=");
+            if (pair.length == 2 && pair[0].equals(key)) {
+                return URLDecoder.decode(pair[1], StandardCharsets.UTF_8);
+            }
+        }
+        return "";
+    }
+}
