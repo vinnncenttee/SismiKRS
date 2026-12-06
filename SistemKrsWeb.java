@@ -14,10 +14,15 @@ import java.nio.file.Paths;
 // [HAWA]: TIPE DATA UNIK (ENUM & CLASS) & KOMENTAR DOKUMENTASI
 // =========================================================================
 enum HariKuliah {
-    SENIN
-    // TODO (Hawa): Tambahkan SELASA, RABU, KAMIS, JUMAT dipisahkan koma
+    SENIN,
+    SELASA,
+    RABU,
+    KAMIS,
+    JUMAT,
 }
-
+/**
+ * Merepresentasikan data satu mata kuliah beserta jadwal dan bobot SKS-nya.
+ */
 class MataKuliah {
     String kode;
     String nama;
@@ -25,14 +30,30 @@ class MataKuliah {
     HariKuliah hari;
     int jamMulai;
     int jamSelesai;
+/**
+     * Menginisialisasi objek MataKuliah dengan informasi lengkap.
+     *
+     * @param kode       Kode unik mata kuliah
+     * @param nama       Nama mata kuliah
+     * @param sks        Jumlah satuan kredit semester
+     * @param hari       Hari pelaksanaan kuliah
+     * @param jamMulai   Jam mulai kuliah (format 24 jam, misal 8 atau 13)
+     * @param jamSelesai Jam selesai kuliah (format 24 jam)
+     */
 
-    public MataKuliah(String kode, String nama, int sks, HariKuliah hari, int jamMulai, int jamSelesai) {
-        // CONTOH: Atribut 'kode' sudah diisi, lanjutkan untuk atribut sisanya
+   public MataKuliah(String kode, String nama, int sks, HariKuliah hari, int jamMulai, int jamSelesai) {
         this.kode = kode;
-        // TODO (Hawa): Lengkapi this.nama, this.sks, this.hari, this.jamMulai, this.jamSelesai
+        this.nama = nama;
+        this.sks = sks;
+        this.hari = hari;
+        this.jamMulai = jamMulai;
+        this.jamSelesai = jamSelesai;
     }
 }
 
+/**
+ * Merepresentasikan data mahasiswa aktif beserta batas dan daftar SKS yang diambil.
+ */
 class Mahasiswa {
     String nama = "Belum Diisi";
     String nim = "-";
@@ -45,6 +66,7 @@ class Mahasiswa {
 public class SistemKrsWeb {
     static MataKuliah[] katalogMK = new MataKuliah[10];
     static Mahasiswa mhsAktif = new Mahasiswa();
+}
 
     // =====================================================================
     // [ WIGUNA]: PENGISIAN DATA ARRAY KATALOG & LOG TERMINAL
