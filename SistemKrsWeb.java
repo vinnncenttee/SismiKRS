@@ -30,7 +30,8 @@ class MataKuliah {
     HariKuliah hari;
     int jamMulai;
     int jamSelesai;
-/**
+    
+    /**
      * Menginisialisasi objek MataKuliah dengan informasi lengkap.
      *
      * @param kode       Kode unik mata kuliah
@@ -40,8 +41,7 @@ class MataKuliah {
      * @param jamMulai   Jam mulai kuliah (format 24 jam, misal 8 atau 13)
      * @param jamSelesai Jam selesai kuliah (format 24 jam)
      */
-
-   public MataKuliah(String kode, String nama, int sks, HariKuliah hari, int jamMulai, int jamSelesai) {
+ public MataKuliah(String kode, String nama, int sks, HariKuliah hari, int jamMulai, int jamSelesai) {
         this.kode = kode;
         this.nama = nama;
         this.sks = sks;
