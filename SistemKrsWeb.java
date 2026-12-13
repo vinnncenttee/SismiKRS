@@ -10,9 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
-// =========================================================================
-// [HAWA]: TIPE DATA UNIK (ENUM & CLASS) & KOMENTAR DOKUMENTASI
-// =========================================================================
+
 enum HariKuliah {
     SENIN,
     SELASA,
@@ -119,9 +117,7 @@ public class SistemKrsWeb {
         return "ERROR: Fungsi hapus mata kuliah belum diisi.";
     }
 
-// =====================================================================
-    // [ZONA 4 - VINCENT]: HTTP SERVER, ROUTING & API HANDLERS
-    // =====================================================================
+
     public static void main(String[] args) throws IOException {
         inisialisasiKatalog();
 
