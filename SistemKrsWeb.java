@@ -69,16 +69,25 @@ public class SistemKrsWeb {
     // =====================================================================
     // [ WIGUNA]: PENGISIAN DATA ARRAY KATALOG & LOG TERMINAL
     // =====================================================================
-    static void inisialisasiKatalog() {
-        // CONTOH: Indeks ke-0 sudah diisi, silakan lanjutkan indeks [1] sampai [9]
-        katalogMK[0] = new MataKuliah("EE101", "Dasar Pemrograman Komputer", 3, HariKuliah.SENIN, 8, 11);
-        
-        // TODO (Wiguna): Isi katalogMK[1] sampai katalogMK[9] mengikuti contoh di atas
-        // Tips: Buat 1-2 mata kuliah yang jamnya bertabrakan (misal SENIN jam 10-13) untuk bahan uji deteksi bentrok!
+   static void inisialisasiKatalog() {
+    // Jam dalam menit sejak 00.00 (08.30 = 510, 10.10 = 610)
+    katalogMK[0] = new MataKuliah("24BSKE03X035", "Kimia (C)", 3, HariKuliah.SENIN, 510, 610);
+    katalogMK[1] = new MataKuliah("24STEE03X034", "Pemrograman Komputer + Lab (C)", 3, HariKuliah.SENIN, 760, 910);
+    katalogMK[2] = new MataKuliah("24BSFE03X036", "Fisika I (C)", 3, HariKuliah.RABU, 510, 660);
+    katalogMK[3] = new MataKuliah("24UNDE03X011", "Bahasa Indonesia dan Tata Tulis Karya Ilmiah (C)", 2,
+            HariKuliah.SELASA, 510, 610);
+    katalogMK[4] = new MataKuliah("24STEE03X002", "Literasi Teknologi Informasi dan Komunikasi (C)", 3,
+            HariKuliah.SELASA, 760, 860);
+    katalogMK[5] = new MataKuliah("24UNDE03X004", "Bahasa Inggris (C)", 2, HariKuliah.SELASA, 860, 960);
+    katalogMK[6] = new MataKuliah("24BSME03X037", "Kalkulus Variabel Tunggal (C)", 3, HariKuliah.KAMIS, 510, 660);
+    katalogMK[7] = new MataKuliah("24STEE03X033", "Dasar Sistem Telekomunikasi + Lab (C)", 3, HariKuliah.KAMIS, 760,
+            910);
 
-        System.out.println("[LOG] Data katalog mata kuliah berhasil dimuat.");
-    }
+    // Data uji bentrok: SENIN 10.00-11.40 beririsan dengan Kimia (08.30-10.10)
+    katalogMK[8] = new MataKuliah("TEST001", "Uji Bentrok", 2, HariKuliah.SENIN, 600, 700);
 
+    System.out.println("[LOG] Data katalog mata kuliah berhasil dimuat.");
+}
     // =====================================================================
     // [ BONI]: LOGIKA VALIDASI KUOTA SKS & DETEKSI BENTROK JADWAL
     // =====================================================================
