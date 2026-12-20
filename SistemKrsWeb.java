@@ -129,7 +129,7 @@ public class SistemKrsWeb {
         }
         // 2. Cek batas SKS (jika hitungTotalSKS(mhs) + mkBaru.sks > mhs.maksSKS)
         if(hitungTotalSKS(mhs) + mkBaru.sks > mhs.maksSKS){
-            return "EROR: Total SKS melebihi batas maksimal (" + mhs.maksSKS + " SKS)!";
+            return "ERROR: Total SKS melebihi batas maksimal (" + mhs.maksSKS + " SKS)!";
         } 
         // 3. Cek bentrok jadwal (jika mkLama.hari == mkBaru.hari && mkBaru.jamMulai < mkLama.jamSelesai && mkLama.jamMulai < mkBaru.jamSelesai)
        for (int i = 0; i < mhs.jumlahDiambil; i++) {
