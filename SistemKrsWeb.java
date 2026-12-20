@@ -209,7 +209,7 @@ public class SistemKrsWeb {
         }
     }
 
-    static class DataHandler implements HttpHandler {
+static class DataHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
             StringBuilder json = new StringBuilder();
@@ -227,8 +227,9 @@ public class SistemKrsWeb {
                 if (mk != null) {
                     if (!firstKatalog) json.append(",");
                     json.append(String.format(
-                        "{\"kode\":\"%s\",\"nama\":\"%s\",\"sks\":%d,\"hari\":\"%s\",\"jam\":\"%02d:00 - %02d:00\"}",
-                        escapeJson(mk.kode), escapeJson(mk.nama), mk.sks, mk.hari, mk.jamMulai, mk.jamSelesai
+                        "{\"kode\":\"%s\",\"nama\":\"%s\",\"sks\":%d,\"hari\":\"%s\",\"jam\":\"%s - %s\"}",
+                        escapeJson(mk.kode), escapeJson(mk.nama), mk.sks, mk.hari,
+                        formatJam(mk.jamMulai), formatJam(mk.jamSelesai)
                     ));
                     firstKatalog = false;
                 }
@@ -241,8 +242,9 @@ public class SistemKrsWeb {
                 if (mk != null) {
                     if (!firstKrs) json.append(",");
                     json.append(String.format(
-                        "{\"kode\":\"%s\",\"nama\":\"%s\",\"sks\":%d,\"hari\":\"%s\",\"jam\":\"%02d:00 - %02d:00\"}",
-                        escapeJson(mk.kode), escapeJson(mk.nama), mk.sks, mk.hari, mk.jamMulai, mk.jamSelesai
+                        "{\"kode\":\"%s\",\"nama\":\"%s\",\"sks\":%d,\"hari\":\"%s\",\"jam\":\"%s - %s\"}",
+                        escapeJson(mk.kode), escapeJson(mk.nama), mk.sks, mk.hari,
+                        formatJam(mk.jamMulai), formatJam(mk.jamSelesai)
                     ));
                     firstKrs = false;
                 }
@@ -252,6 +254,7 @@ public class SistemKrsWeb {
             kirimRespon(exchange, json.toString(), "application/json");
         }
     }
+    
 
     static class ProfilHandler implements HttpHandler {
         @Override
@@ -330,6 +333,11 @@ public class SistemKrsWeb {
     static String escapeJson(String teks) {
         if (teks == null) return "";
         return teks.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+    static String formatJam(int totalMenit) {
+        int jam = totalMenit / 60;
+        int menit = totalMenit % 60;
+        return String.format("%02d:%02d", jam, menit);
     }
 }
 
