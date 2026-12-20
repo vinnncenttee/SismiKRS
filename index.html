@@ -3,276 +3,706 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SismiKRS - Simulasi KRS & Deteksi Bentrok Jadwal</title>
+    <title>SismiKRS — Smart Academic Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef2ff;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --success-soft: #ecfdf5;
+            --danger: #ef4444;
+            --danger-soft: #fef2f2;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+        }
+
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f1f5f9;
-            color: #1e293b;
-            margin: 0;
-            padding: 21px;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            background-image: radial-gradient(#e2e8f0 0.8px, transparent 0.8px);
+            background-size: 24px 24px;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px;
+            line-height: 1.5;
         }
+
         .container {
-            max-width: 1150px;
-            margin: auto;
+            max-width: 1280px;
+            margin: 0 auto;
         }
-        header {
-            background: linear-gradient(135deg, #1e3a8a, #2563eb);
-            color: white;
-            padding: 22px 28px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 10px rgba(30, 58, 138, 0.2);
-        }
-        header h1 {
-            margin: 0;
-            font-size: 22px;
-        }
-        header p {
-            margin: 6px 0 0;
-            font-size: 14px;
-            color: #dbeafe;
-        }
-        .card {
-            background: white;
-            padding: 22px;
-            border-radius: 12px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-            margin-bottom: 20px;
-        }
-        .card h2 {
-            margin-top: 0;
-            font-size: 18px;
-            color: #1e3a8a;
-            border-bottom: 2px solid #e2e8f0;
-            padding-bottom: 10px;
-            margin-bottom: 16px;
-        }
-        .form-grid {
-            display: grid;
-            grid-template-columns: 2fr 1.5fr 1fr auto;
-            gap: 14px;
-            align-items: end;
-        }
-        label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: #334155;
-        }
-        input {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-        input:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
-        button {
-            padding: 10px 18px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 14px;
-            transition: background-color 0.2s;
-        }
-        .btn-primary {
-            background-color: #2563eb;
-            color: white;
-        }
-        .btn-primary:hover {
-            background-color: #1d4ed8;
-        }
-        .btn-add {
-            background-color: #10b981;
-            color: white;
-            padding: 6px 12px;
-            font-size: 13px;
-        }
-        .btn-add:hover {
-            background-color: #059669;
-        }
-        .btn-del {
-            background-color: #ef4444;
-            color: white;
-            padding: 6px 12px;
-            font-size: 13px;
-        }
-        .btn-del:hover {
-            background-color: #dc2626;
-        }
-        .alert {
-            padding: 14px 18px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-weight: 600;
-            font-size: 14px;
-            display: none;
-        }
-        .alert-error {
-            background-color: #fee2e2;
-            color: #991b1b;
-            border-left: 5px solid #ef4444;
-        }
-        .alert-success {
-            background-color: #dcfce7;
-            color: #166534;
-            border-left: 5px solid #10b981;
-        }
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-        .summary-bar {
+
+        /* Header / Navbar Style */
+        .hero-header {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4f46e5 100%);
+            color: #ffffff;
+            padding: 28px 32px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 24px;
+            box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.35);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background-color: #eff6ff;
-            border: 1px solid #bfdbfe;
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #1e3a8a;
+            flex-wrap: wrap;
+            gap: 16px;
+            position: relative;
+            overflow: hidden;
         }
+
+        .hero-header::after {
+            content: '';
+            position: absolute;
+            right: -60px;
+            top: -60px;
+            width: 240px;
+            height: 240px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .hero-header h1 {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-header p {
+            font-size: 13.5px;
+            color: #c7d2fe;
+            margin-top: 2px;
+        }
+
+        .header-pill {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(6px);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #34d399;
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+        }
+
+        /* Card System */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .step-badge {
+            width: 26px;
+            height: 26px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        /* Form Profil */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.4fr 1fr auto;
+            gap: 16px;
+            align-items: end;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--text-main);
+            background-color: #f8fafc;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            background-color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+        }
+
+        /* Buttons */
+        button {
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 13.5px;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 12px 22px;
+            box-shadow: 0 4px 10px -2px rgba(79, 70, 229, 0.35);
+            height: 44px;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-add {
+            background: var(--success-soft);
+            color: #059669;
+            border: 1px solid #a7f3d0;
+            padding: 7px 12px;
+            font-size: 12.5px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-add:hover {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .btn-del {
+            background: var(--danger-soft);
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 7px 12px;
+            font-size: 12.5px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-del:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        /* Main Split Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1.12fr 0.88fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* Filter Toolbar */
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .toolbar input {
+            flex: 1;
+            padding: 9px 14px;
+            font-size: 13.5px;
+        }
+
+        .toolbar select {
+            width: 140px;
+            padding: 9px 12px;
+            font-size: 13.5px;
+        }
+
+        /* Summary Card in KRS */
+        .krs-summary {
+            background: linear-gradient(135deg, #f8fafc, #eef2ff);
+            border: 1px solid #c7d2fe;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+        }
+
+        .summary-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .student-meta {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #1e1b4b;
+        }
+
+        .sks-counter {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--primary);
+            background: white;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid #c7d2fe;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4f46e5, #06b6d4);
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+
+        .progress-fill.full {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+
+        /* Table Styling */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
         table {
             width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13.5px;
         }
-        th, td {
-            padding: 10px 8px;
-            text-align: left;
-            border-bottom: 1px solid #e2e8f0;
-        }
+
         th {
             background-color: #f8fafc;
-            color: #475569;
-            font-weight: 600;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 12px 10px;
+            text-align: left;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
         }
-        tr:hover {
+
+        th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+        th:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; text-align: right; }
+
+        td {
+            padding: 14px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        td:last-child {
+            text-align: right;
+        }
+
+        tbody tr {
+            transition: background-color 0.15s ease;
+        }
+
+        tbody tr:hover {
             background-color: #f8fafc;
         }
+
+        .mk-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            background: #f1f5f9;
+            padding: 3px 7px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .mk-name {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .sks-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            font-weight: 700;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        /* Color-coded Day Badges */
         .badge {
             display: inline-block;
-            background-color: #dbeafe;
-            color: #1e40af;
             padding: 3px 8px;
-            border-radius: 5px;
+            border-radius: 6px;
             font-weight: 700;
-            font-size: 11px;
-            margin-bottom: 2px;
+            font-size: 10.5px;
+            letter-spacing: 0.04em;
+            margin-bottom: 3px;
         }
-        .empty-row {
+        .badge-SENIN { background: #dbeafe; color: #1d4ed8; }
+        .badge-SELASA { background: #f3e8ff; color: #7e22ce; }
+        .badge-RABU { background: #fef3c7; color: #b45309; }
+        .badge-KAMIS { background: #dcfce7; color: #15803d; }
+        .badge-JUMAT { background: #ffe4e6; color: #be123c; }
+
+        .time-text {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .empty-state {
             text-align: center;
-            color: #94a3b8;
-            padding: 24px 0;
-            font-style: italic;
+            padding: 38px 16px;
+            color: var(--text-muted);
         }
-        @media (max-width: 850px) {
-            .grid-2, .form-grid {
+
+        .empty-state .icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+            opacity: 0.7;
+        }
+
+        /* Floating Toast Notification */
+        #notifikasi {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            min-width: 280px;
+            max-width: 420px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+            animation: slideIn 0.25s ease-out;
+        }
+
+        .alert-success {
+            background-color: #065f46;
+            color: #ecfdf5;
+            border-left: 4px solid #34d399;
+        }
+
+        .alert-error {
+            background-color: #991b1b;
+            color: #fef2f2;
+            border-left: 4px solid #f87171;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @media (max-width: 1024px) {
+            .grid-2 {
                 grid-template-columns: 1fr;
             }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 14px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .hero-header { padding: 22px; }
+            .toolbar { flex-direction: column; }
+            .toolbar select { width: 100%; }
         }
     </style>
 </head>
 <body>
 <div class="container">
-    <header>
-        <h1>SismiKRS — Sistem Simulasi & Perencanaan KRS + Deteksi Bentrok Jadwal</h1>
-        <p>Proyek Akhir UAS Dasar Pemrograman Komputer + Lab | Java HttpServer + Web Interface</p>
+    <!-- Hero Header -->
+    <header class="hero-header">
+        <div class="brand">
+            <div class="brand-icon">🎓</div>
+            <div>
+                <h1>SismiKRS</h1>
+                <p>Sistem Simulasi & Perencanaan KRS dengan Deteksi Bentrok Jadwal</p>
+            </div>
+        </div>
+        <div class="header-pill">
+            <span class="status-dot"></span>
+            Java HttpServer Terhubung
+        </div>
     </header>
 
-    <!-- Kotak Notifikasi Error / Sukses -->
-    <div id="notifikasi" class="alert"></div>
-
     <!-- Bagian 1: Form Input Profil Mahasiswa -->
-    <div class="card">
-        <h2>1. Data Profil & Indeks Prestasi Semester (IPS)</h2>
+    <section class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <span class="step-badge">1</span>
+                Data Profil & Indeks Prestasi Semester (IPS)
+            </div>
+        </div>
         <div class="form-grid">
-            <div>
+            <div class="input-group">
                 <label for="inputNama">Nama Lengkap Mahasiswa</label>
                 <input type="text" id="inputNama" placeholder="Contoh: I Made Wiguna">
             </div>
-            <div>
+            <div class="input-group">
                 <label for="inputNim">NIM</label>
                 <input type="text" id="inputNim" placeholder="Contoh: 2605541001">
             </div>
-            <div>
+            <div class="input-group">
                 <label for="inputIp">IPS Lalu (0.00 - 4.00)</label>
-                <input type="number" id="inputIp" step="0.01" min="0" max="4" placeholder="Contoh: 3.45">
+                <input type="number" id="inputIp" step="0.01" min="0" max="4" placeholder="3.45">
             </div>
             <button class="btn-primary" onclick="simpanProfil()">Simpan & Hitung Kuota</button>
         </div>
-    </div>
+    </section>
 
-    <!-- Bagian 2 & 3: Katalog Mata Kuliah & Daftar KRS Terpilih -->
+    <!-- Bagian 2 & 3: Katalog & KRS -->
     <div class="grid-2">
-        <div class="card">
-            <h2>2. Katalog Mata Kuliah Tersedia</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Kode</th>
-                        <th>Mata Kuliah</th>
-                        <th>SKS</th>
-                        <th>Jadwal</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody id="tabelKatalog">
-                    <tr><td colspan="5" class="empty-row">Memuat katalog dari server Java...</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="card">
-            <h2>3. Kartu Rencana Studi (KRS) Diambil</h2>
-            <div class="summary-bar">
-                <span>Mahasiswa: <span id="lblNama">Belum Diisi (-)</span></span>
-                <span>Total SKS: <span id="lblTotalSks">0</span> / <span id="lblMaksSks">0</span> SKS</span>
+        <!-- Katalog Mata Kuliah -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="step-badge">2</span>
+                    Katalog Mata Kuliah
+                </div>
             </div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Kode</th>
-                        <th>Mata Kuliah</th>
-                        <th>SKS</th>
-                        <th>Jadwal</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody id="tabelKrs">
-                    <tr><td colspan="5" class="empty-row">Belum ada mata kuliah yang diambil.</td></tr>
-                </tbody>
-            </table>
-        </div>
+
+            <div class="toolbar">
+                <input type="text" id="searchInput" placeholder="Cari kode atau nama mata kuliah..." oninput="renderKatalog()">
+                <select id="filterHari" onchange="renderKatalog()">
+                    <option value="SEMUA">Semua Hari</option>
+                    <option value="SENIN">Senin</option>
+                    <option value="SELASA">Selasa</option>
+                    <option value="RABU">Rabu</option>
+                    <option value="KAMIS">Kamis</option>
+                    <option value="JUMAT">Jumat</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mata Kuliah</th>
+                            <th>SKS</th>
+                            <th>Jadwal</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelKatalog">
+                        <tr><td colspan="4" class="empty-state">Memuat katalog dari server Java...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- KRS Diambil -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="step-badge">3</span>
+                    KRS Diambil
+                </div>
+            </div>
+
+            <div class="krs-summary">
+                <div class="summary-top">
+                    <span class="student-meta" id="lblNama">Belum Diisi (-)</span>
+                    <span class="sks-counter"><span id="lblTotalSks">0</span> / <span id="lblMaksSks">0</span> SKS</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="sksProgress"></div>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mata Kuliah</th>
+                            <th>SKS</th>
+                            <th>Jadwal</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelKrs">
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                <div class="icon">📚</div>
+                                Belum ada mata kuliah yang diambil.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 </div>
 
+<!-- Floating Toast Notification -->
+<div id="notifikasi" role="alert"></div>
+
 <script>
-    // Menampilkan notifikasi hijau (sukses) atau merah (error/bentrok)
+    let cacheKatalog = [];
+    let toastTimer = null;
+
+    // Menampilkan toast notification melayang
     function tampilkanPesan(teks) {
         const box = document.getElementById('notifikasi');
-        box.style.display = 'block';
-        box.textContent = teks;
+        const isError = teks.startsWith('ERROR') || teks.startsWith('BENTROK');
 
-        if (teks.startsWith('ERROR') || teks.startsWith('BENTROK')) {
-            box.className = 'alert alert-error';
-        } else {
-            box.className = 'alert alert-success';
+        box.style.display = 'flex';
+        box.textContent = (isError ? '⚠️ ' : '✅ ') + teks;
+        box.className = isError ? 'alert-error' : 'alert-success';
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            box.style.display = 'none';
+        }, 4200);
+    }
+
+    // Merender tabel katalog dengan filter pencarian & hari (tanpa ganggu server Java)
+    function renderKatalog() {
+        const keyword = document.getElementById('searchInput').value.toLowerCase();
+        const hariDipilih = document.getElementById('filterHari').value;
+        const tbodyKatalog = document.getElementById('tabelKatalog');
+
+        const filtered = cacheKatalog.filter(mk => {
+            const cocokTeks = mk.nama.toLowerCase().includes(keyword) || mk.kode.toLowerCase().includes(keyword);
+            const cocokHari = hariDipilih === 'SEMUA' || mk.hari === hariDipilih;
+            return cocokTeks && cocokHari;
+        });
+
+        tbodyKatalog.innerHTML = '';
+        if (filtered.length === 0) {
+            tbodyKatalog.innerHTML = `
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        <div class="icon">🔍</div>
+                        Tidak ada mata kuliah yang cocok.
+                    </td>
+                </tr>`;
+            return;
         }
+
+        filtered.forEach(mk => {
+            tbodyKatalog.innerHTML += `
+                <tr>
+                    <td>
+                        <div class="mk-name">${mk.nama}</div>
+                        <span class="mk-code">${mk.kode}</span>
+                    </td>
+                    <td><span class="sks-pill">${mk.sks}</span></td>
+                    <td>
+                        <span class="badge badge-${mk.hari}">${mk.hari}</span>
+                        <span class="time-text">${mk.jam}</span>
+                    </td>
+                    <td>
+                        <button class="btn-add" onclick="tambahMK('${mk.kode}')">+ Ambil</button>
+                    </td>
+                </tr>`;
+        });
     }
 
     // Mengambil data JSON terbaru dari endpoint /api/data di Java
@@ -281,46 +711,58 @@
             const res = await fetch('/api/data');
             const data = await res.json();
 
-            document.getElementById('lblNama').textContent = `${data.nama || 'Belum Diisi'} (${data.nim || '-'})`;
-            document.getElementById('lblTotalSks').textContent = data.totalSKS ?? 0;
-            document.getElementById('lblMaksSks').textContent = data.maksSKS ?? 0;
+            const total = data.totalSKS ?? 0;
+            const maks = data.maksSKS ?? 0;
 
-            // Render Tabel Katalog
-            const tbodyKatalog = document.getElementById('tabelKatalog');
-            tbodyKatalog.innerHTML = '';
-            if (!data.katalog || data.katalog.length === 0) {
-                tbodyKatalog.innerHTML = '<tr><td colspan="5" class="empty-row">Katalog mata kuliah masih kosong.</td></tr>';
+            document.getElementById('lblNama').textContent = `${data.nama || 'Belum Diisi'} (${data.nim || '-'})`;
+            document.getElementById('lblTotalSks').textContent = total;
+            document.getElementById('lblMaksSks').textContent = maks;
+
+            // Update Progress Bar SKS
+            const progressBar = document.getElementById('sksProgress');
+            const persen = maks > 0 ? Math.min(100, (total / maks) * 100) : 0;
+            progressBar.style.width = `${persen}%`;
+            if (maks > 0 && total >= maks) {
+                progressBar.classList.add('full');
             } else {
-                data.katalog.forEach(mk => {
-                    tbodyKatalog.innerHTML += `
-                        <tr>
-                            <td><strong>${mk.kode}</strong></td>
-                            <td>${mk.nama}</td>
-                            <td>${mk.sks}</td>
-                            <td><span class="badge">${mk.hari}</span><br><small>${mk.jam}</small></td>
-                            <td><button class="btn-add" onclick="tambahMK('${mk.kode}')">+ Ambil</button></td>
-                        </tr>`;
-                });
+                progressBar.classList.remove('full');
             }
+
+            // Simpan ke cache & render Katalog
+            cacheKatalog = data.katalog || [];
+            renderKatalog();
 
             // Render Tabel KRS Diambil
             const tbodyKrs = document.getElementById('tabelKrs');
             tbodyKrs.innerHTML = '';
             if (!data.krs || data.krs.length === 0) {
-                tbodyKrs.innerHTML = '<tr><td colspan="5" class="empty-row">Belum ada mata kuliah yang diambil.</td></tr>';
+                tbodyKrs.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            <div class="icon">📚</div>
+                            Belum ada mata kuliah yang diambil.
+                        </td>
+                    </tr>`;
             } else {
                 data.krs.forEach(mk => {
                     tbodyKrs.innerHTML += `
                         <tr>
-                            <td><strong>${mk.kode}</strong></td>
-                            <td>${mk.nama}</td>
-                            <td>${mk.sks}</td>
-                            <td><span class="badge">${mk.hari}</span><br><small>${mk.jam}</small></td>
-                            <td><button class="btn-del" onclick="hapusMK('${mk.kode}')">Hapus</button></td>
+                            <td>
+                                <div class="mk-name">${mk.nama}</div>
+                                <span class="mk-code">${mk.kode}</span>
+                            </td>
+                            <td><span class="sks-pill">${mk.sks}</span></td>
+                            <td>
+                                <span class="badge badge-${mk.hari}">${mk.hari}</span>
+                                <span class="time-text">${mk.jam}</span>
+                            </td>
+                            <td>
+                                <button class="btn-del" onclick="hapusMK('${mk.kode}')">Hapus</button>
+                            </td>
                         </tr>`;
                 });
             }
-       } catch (err) {
+        } catch (err) {
             tampilkanPesan('ERROR: Gagal terhubung ke server Java. Pastikan SistemKrsWeb sedang berjalan.');
         }
     }
