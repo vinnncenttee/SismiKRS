@@ -120,7 +120,7 @@ public class SistemKrsWeb {
             return "ERROR: Silakan simpan profil dan IPS terlebih dahulu!";
         }
 
-        // TODO (Boni): 
+        // (Boni): 
         // 1. Cek duplikat mata kuliah (bandingkan mhs.daftarKRS[i].kode.equals(mkBaru.kode))
         for (int i = 0; i< mhs.jumlahDiambil ; i++){
             if (mhs.daftarKRS[i].kode.equals(mkBaru.kode)) {
