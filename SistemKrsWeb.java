@@ -64,8 +64,6 @@ class Mahasiswa {
 public class SistemKrsWeb {
     static MataKuliah[] katalogMK = new MataKuliah[10];
     static Mahasiswa mhsAktif = new Mahasiswa();
-}
-
     // =====================================================================
     // [ WIGUNA]: PENGISIAN DATA ARRAY KATALOG & LOG TERMINAL
     // =====================================================================
