@@ -320,5 +320,46 @@
                         </tr>`;
                 });
             }
-        } catch (err) {
-            tampilkanPesan
+       } catch (err) {
+            tampilkanPesan('ERROR: Gagal terhubung ke server Java. Pastikan SistemKrsWeb sedang berjalan.');
+        }
+    }
+
+    // Mengirim data profil dan IPS ke /api/profil
+    async function simpanProfil() {
+        const nama = encodeURIComponent(document.getElementById('inputNama').value.trim() || 'Mahasiswa');
+        const nim = encodeURIComponent(document.getElementById('inputNim').value.trim() || '-');
+        const ip = document.getElementById('inputIp').value;
+
+        if (ip === '') {
+            tampilkanPesan('ERROR: Masukkan nilai IPS terlebih dahulu!');
+            return;
+        }
+
+        const res = await fetch(`/api/profil?nama=${nama}&nim=${nim}&ip=${ip}`);
+        const msg = await res.text();
+        tampilkanPesan(msg);
+        muatData();
+    }
+
+    // Menambahkan mata kuliah ke KRS via /api/tambah
+    async function tambahMK(kode) {
+        const res = await fetch(`/api/tambah?kode=${encodeURIComponent(kode)}`);
+        const msg = await res.text();
+        tampilkanPesan(msg);
+        muatData();
+    }
+
+    // Menghapus mata kuliah dari KRS via /api/hapus
+    async function hapusMK(kode) {
+        const res = await fetch(`/api/hapus?kode=${encodeURIComponent(kode)}`);
+        const msg = await res.text();
+        tampilkanPesan(msg);
+        muatData();
+    }
+
+    // Jalankan muatData() pertama kali saat halaman dibuka
+    muatData();
+</script>
+</body>
+</html>
