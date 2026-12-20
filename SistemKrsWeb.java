@@ -92,17 +92,27 @@ public class SistemKrsWeb {
     // [ BONI]: LOGIKA VALIDASI KUOTA SKS & DETEKSI BENTROK JADWAL
     // =====================================================================
     static int hitungMaksSKS(double ip) {
-        // CONTOH: Kondisi IP >= 3.00 sudah dibuatkan, lanjutkan untuk rentang IP di bawahnya
+        // CONTOH: Kondisi IP >= 3.00 sudah dibulatkan, lanjutkan untuk rentang IP di bawahnya
         if (ip >= 3.00) {
             return 24;
         }
-        // TODO (Boni): Tambahkan else if (ip >= 2.50) -> 21, else if (ip >= 2.00) -> 18, dan else -> 15
-        return 15;
+        else if (ip >= 2.50) {
+            return 21;
+        }
+        else if (ip >= 2.00) {
+            return 18;
+        } else {
+            return 15;
+        }
+    }
+        //  (Boni): Tambahkan else if (ip >= 2.50) -> 21, else if (ip >= 2.00) -> 18, dan else -> 15
     }
 
     static int hitungTotalSKS(Mahasiswa mhs) {
         int total = 0;
-        // TODO (Boni): Gunakan perulangan for (int i = 0; i < mhs.jumlahDiambil; i++) untuk menjumlahkan mhs.daftarKRS[i].sks ke variabel total
+        for (int i = 0 ; i < mhs.jumlahDiambil; i++)
+            total += mhs.daftarKRS[i].sks;
+        // (Boni): Gunakan perulangan for (int i = 0; i < mhs.jumlahDiambil; i++) untuk menjumlahkan mhs.daftarKRS[i].sks ke variabel total
         return total;
     }
 
@@ -114,19 +124,65 @@ public class SistemKrsWeb {
 
         // TODO (Boni): 
         // 1. Cek duplikat mata kuliah (bandingkan mhs.daftarKRS[i].kode.equals(mkBaru.kode))
+        for (int i = 0; i< mhs.jumlahDiambil ; i++){
+            if (mhs.DaftarKRS [i].kode.equals(mkBaru.kode)){
+                return "EROR: Mata KUliah" + mkBaru.nama + "Sudah Diambil!";
+                    }
+        }
         // 2. Cek batas SKS (jika hitungTotalSKS(mhs) + mkBaru.sks > mhs.maksSKS)
+        if(hitungTotalSKS(mhs) + mkBaru.sks > mhs.maksSKS){
+            return "EROR: Total SKS melebihi batas maksimal"(" + mhs.maksSKS + " SKS)!";
+        } 
         // 3. Cek bentrok jadwal (jika mkLama.hari == mkBaru.hari && mkBaru.jamMulai < mkLama.jamSelesai && mkLama.jamMulai < mkBaru.jamSelesai)
-        // 4. Simpan mkBaru ke mhs.daftarKRS[mhs.jumlahDiambil] dan tambah mhs.jumlahDiambil++
+       for (int i = 0; i < mhs.jumlahDiambil; i++) {
+            MataKuliah mkLama = mhs.daftarKRS[i];
+            if (mkLama.hari == mkBaru.hari &&
+                mkBaru.jamMulai < mkLama.jamSelesai &&
+                mkLama.jamMulai < mkBaru.jamSelesai) {
+                return "ERROR: Jadwal bentrok dengan " + mkLama.nama + " pada hari " + mkLama.hari + "!";
+            }
+        }
 
-        return "SUKSES: Contoh respon berhasil ditambahkan.";
+        // 4. Cek kapasitas array, simpan mkBaru, dan tambah jumlahDiambil
+        if (mhs.jumlahDiambil >= mhs.daftarKRS.length) {
+            return "ERROR: Kapasitas daftar KRS sudah penuh!";
+        }
+
+        mhs.daftarKRS[mhs.jumlahDiambil] = mkBaru;
+        mhs.jumlahDiambil++;
+
+        return "SUKSES: Mata kuliah " + mkBaru.nama + " berhasil ditambahkan.";
     }
 
     static String prosesHapusMK(Mahasiswa mhs, String kodeMK) {
-        // TODO (Boni): Cari index kodeMK di mhs.daftarKRS, geser elemen array ke kiri, dan kurangi mhs.jumlahDiambil--
-        return "ERROR: Fungsi hapus mata kuliah belum diisi.";
+        int indexHapus = -1;
+
+        // 1. Cari index kodeMK di mhs.daftarKRS
+        for (int i = 0; i < mhs.jumlahDiambil; i++) {
+            if (mhs.daftarKRS[i].kode.equals(kodeMK)) {
+                indexHapus = i;
+                break;
+            }
+        }
+
+        if (indexHapus == -1) {
+            return "ERROR: Mata kuliah dengan kode " + kodeMK + " tidak ditemukan di KRS.";
+        }
+
+        String namaMK = mhs.daftarKRS[indexHapus].nama;
+
+        // 2. Geser elemen array ke kiri
+        for (int i = indexHapus; i < mhs.jumlahDiambil - 1; i++) {
+            mhs.daftarKRS[i] = mhs.daftarKRS[i + 1];
+        }
+
+        // 3. Kosongkan elemen terakhir dan kurangi jumlahDiambil
+        mhs.daftarKRS[mhs.jumlahDiambil - 1] = null;
+        mhs.jumlahDiambil--;
+
+        return "SUKSES: Mata kuliah " + namaMK + " berhasil dihapus dari KRS.";
     }
-
-
+        //  (Boni): Cari index kodeMK di mhs.daftarKRS, geser elemen array ke kiri, dan kurangi mhs.jumlahDiambil--
     public static void main(String[] args) throws IOException {
         inisialisasiKatalog();
 
