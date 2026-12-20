@@ -106,7 +106,7 @@ public class SistemKrsWeb {
         }
     }
         //  (Boni): Tambahkan else if (ip >= 2.50) -> 21, else if (ip >= 2.00) -> 18, dan else -> 15
-    }
+    
 
     static int hitungTotalSKS(Mahasiswa mhs) {
         int total = 0;
@@ -125,13 +125,13 @@ public class SistemKrsWeb {
         // TODO (Boni): 
         // 1. Cek duplikat mata kuliah (bandingkan mhs.daftarKRS[i].kode.equals(mkBaru.kode))
         for (int i = 0; i< mhs.jumlahDiambil ; i++){
-            if (mhs.DaftarKRS [i].kode.equals(mkBaru.kode)){
-                return "EROR: Mata KUliah" + mkBaru.nama + "Sudah Diambil!";
-                    }
+            if (mhs.daftarKRS[i].kode.equals(mkBaru.kode)) {
+                return "ERROR: Mata kuliah " + mkBaru.nama + " sudah diambil!";
+                }
         }
         // 2. Cek batas SKS (jika hitungTotalSKS(mhs) + mkBaru.sks > mhs.maksSKS)
         if(hitungTotalSKS(mhs) + mkBaru.sks > mhs.maksSKS){
-            return "EROR: Total SKS melebihi batas maksimal"(" + mhs.maksSKS + " SKS)!";
+            return "EROR: Total SKS melebihi batas maksimal (" + mhs.maksSKS + " SKS)!";
         } 
         // 3. Cek bentrok jadwal (jika mkLama.hari == mkBaru.hari && mkBaru.jamMulai < mkLama.jamSelesai && mkLama.jamMulai < mkBaru.jamSelesai)
        for (int i = 0; i < mhs.jumlahDiambil; i++) {
