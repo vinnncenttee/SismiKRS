@@ -184,7 +184,8 @@ public class SistemKrsWeb {
     public static void main(String[] args) throws IOException {
         inisialisasiKatalog();
 
-        HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
+        int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/", new StaticHtmlHandler());
         server.createContext("/api/data", new DataHandler());
         server.createContext("/api/profil", new ProfilHandler());
